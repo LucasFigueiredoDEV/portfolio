@@ -59,7 +59,7 @@ function App() {
   return (
     <div className="app-shell">
       <header className="sticky-top border-bottom bg-body" ref={headerRef}>
-        <div className="container py-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div className="container portfolio-container py-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
           <span className="fw-semibold">{content.siteTitle}</span>
           <nav className="d-flex flex-wrap align-items-center gap-2 ms-auto" aria-label={content.navigationLabel}>
             <div className="d-flex flex-wrap gap-2 gap-md-3 me-2">
@@ -80,9 +80,9 @@ function App() {
         </div>
       </header>
 
-      <main className="container py-4 py-lg-5">
-        <div className="row g-4 g-lg-5">
-          <div className="col-12 col-lg-7 order-2 order-lg-1">
+      <main className="container portfolio-container py-4 py-lg-5">
+        <div className="portfolio-layout">
+          <div className="portfolio-content">
             {content.sections.map(({ id, title, heading, description }) => (
               <section
                 className="portfolio-section d-flex flex-column justify-content-center border-bottom"
@@ -90,8 +90,10 @@ function App() {
                 id={id}
                 key={id}
               >
-                <div className="section-reveal" data-scroll-reveal>
-                  <p className="text-uppercase text-body-secondary small fw-semibold mb-2">{title}</p>
+                <div className={`section-reveal${id === 'inicio' ? ' home-panel' : ''}`} data-scroll-reveal>
+                  <p className="text-uppercase text-body-secondary small fw-semibold mb-2">
+                    {id === 'inicio' ? content.home.welcome : title}
+                  </p>
                   {id === 'inicio' ? (
                     <HomeIntro heading={heading} home={content.home} language={language} />
                   ) : id === 'sobre' ? (
@@ -106,7 +108,7 @@ function App() {
                     <ContactSection heading={heading} contact={content.contact} />
                   ) : (
                     <>
-                      <h2 className="display-5 fw-bold mb-3">{heading}</h2>
+                      <h2 className="section-heading fw-bold mb-3">{heading}</h2>
                       <p className="lead text-body-secondary mb-0">{description}</p>
                     </>
                   )}
@@ -114,7 +116,7 @@ function App() {
               </section>
             ))}
           </div>
-          <div className="col-12 col-lg-5 order-1 order-lg-2">
+          <div className="portfolio-avatar">
             <div className="avatar-column">
               <AvatarStage
                 AvatarComponent={Avatar}
