@@ -2,24 +2,79 @@ import { useEffect, useRef, useState } from 'react'
 
 export function useAvatarControls() {
   const [activeSection, setActiveSection] = useState('inicio')
-  const pointerRef = useRef({ x: 0, y: 0, active: false })
+  const contentRef = useRef(null)
+  const controlsRef = useRef({
+    pointer: { x: 0, y: 0, active: false },
+    lastActivity: 0,
+    contactRemaining: 0,
+    scrollUntil: 0,
+    content: null,
+    project: null,
+  })
+
+  function onContact() {
+    controlsRef.current.contactRemaining = 1.55
+  }
+
+  function lookAtProject(event) {
+    if (event.pointerType === 'touch') return
+    const card = event.currentTarget
+    if (controlsRef.current.project?.card === card) return
+    controlsRef.current.project = { card, since: performance.now() }
+  }
+
+  function leaveProject(event) {
+    if (event.type === 'blur' && event.currentTarget.contains(event.relatedTarget)) return
+    if (controlsRef.current.project?.card === event.currentTarget) controlsRef.current.project = null
+  }
+
+  const projectHandlers = {
+    onPointerEnter: lookAtProject,
+    onPointerLeave: leaveProject,
+    onFocus: lookAtProject,
+    onBlur: leaveProject,
+  }
 
   useEffect(() => {
+    const controls = controlsRef.current
+    const markActivity = () => {
+      controls.lastActivity = performance.now()
+    }
     const updatePointer = (event) => {
+      markActivity()
       if (event.pointerType === 'touch') return
-      pointerRef.current.x = event.clientX
-      pointerRef.current.y = event.clientY
-      pointerRef.current.active = true
+      if (controls.project && !controls.project.card.contains(event.target)) controls.project = null
+      controls.pointer.x = event.clientX
+      controls.pointer.y = event.clientY
+      controls.pointer.active = true
     }
     const resetPointer = () => {
-      pointerRef.current.active = false
+      controls.pointer.active = false
+      controls.project = null
+    }
+    const onScroll = () => {
+      markActivity()
+      if (!contentRef.current) return
+      if (controls.project) controls.project.center = null
+      const { left, top, width } = contentRef.current.getBoundingClientRect()
+      controls.content = { x: left + width / 2, y: Math.max(top, window.innerHeight * .52) }
+      controls.scrollUntil = controls.lastActivity + 600
     }
 
+    markActivity()
     window.addEventListener('pointermove', updatePointer)
+    window.addEventListener('pointerdown', markActivity)
+    window.addEventListener('keydown', markActivity)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('focus', markActivity)
     window.addEventListener('blur', resetPointer)
     document.addEventListener('pointerleave', resetPointer)
     return () => {
       window.removeEventListener('pointermove', updatePointer)
+      window.removeEventListener('pointerdown', markActivity)
+      window.removeEventListener('keydown', markActivity)
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('focus', markActivity)
       window.removeEventListener('blur', resetPointer)
       document.removeEventListener('pointerleave', resetPointer)
     }
@@ -43,5 +98,5 @@ export function useAvatarControls() {
     return () => observer.disconnect()
   }, [])
 
-  return { activeSection, pointerRef }
+  return { activeSection, controlsRef, contentRef, onContact, projectHandlers }
 }
