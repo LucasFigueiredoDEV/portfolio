@@ -1,18 +1,42 @@
-import { useMemo } from 'react'
+import { useState } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { MathUtils, Vector2 } from 'three'
 
-export function useEyeTracking(pointerRef) {
-  const gaze = useMemo(() => new Vector2(), [])
+const idleDelay = 20000
+
+export function useEyeTracking(controlsRef, reduced) {
+  const [look] = useState(() => ({ gaze: new Vector2(), interest: 0, curiosity: 0 }))
 
   useFrame(({ size }, delta) => {
-    const pointer = pointerRef.current
+    const { pointer, project, content, scrollUntil, lastActivity } = controlsRef.current
+    const now = performance.now()
+    const idle = now - lastActivity - idleDelay
+    const scrolling = !reduced.matches && now < scrollUntil
+    const curious = !reduced.matches && idle >= 0 && idle < 2200
+    const inspecting = !reduced.matches && !scrolling && !curious && project && now - project.since > 120
+    let target = pointer.active ? pointer : null
+    if (scrolling) {
+      target = content
+    } else if (curious) {
+      target = null
+    } else if (inspecting) {
+      if (!project.center) {
+        const { left, top, width, height } = project.card.getBoundingClientRect()
+        project.center = { x: left + width / 2, y: top + height / 2 }
+      }
+      target = project.center
+    }
+
+    // O olhar se fixa no cartão, mas o gesto de interesse acontece só na entrada.
+    const interested = inspecting && now - project.since < 1300
+    look.interest = reduced.matches ? 0 : MathUtils.damp(look.interest, interested ? 1 : 0, 5, delta)
+    look.curiosity = reduced.matches ? 0 : MathUtils.damp(look.curiosity, curious ? 1 : 0, 4, delta)
     const span = Math.max(180, size.width * 0.8)
-    const x = pointer.active ? (pointer.x - size.left - size.width / 2) / span : 0
-    const y = pointer.active ? (size.top + size.height / 2 - pointer.y) / span : 0
-    gaze.x = MathUtils.damp(gaze.x, Math.tanh(x), 10, delta)
-    gaze.y = MathUtils.damp(gaze.y, Math.tanh(y), 10, delta)
+    const x = target ? (target.x - size.left - size.width / 2) / span : 0
+    const y = target ? (size.top + size.height / 2 - target.y) / span : 0
+    look.gaze.x = MathUtils.damp(look.gaze.x, Math.tanh(x), 10, delta)
+    look.gaze.y = MathUtils.damp(look.gaze.y, Math.tanh(y), 10, delta)
   })
 
-  return gaze
+  return look
 }
