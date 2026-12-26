@@ -22,8 +22,12 @@ const fragmentShader = `
   varying vec2 photoUV;
   varying vec2 face;
 
+  vec3 skinAt(float u, float y) {
+    return sRGBTransferOETF(texture2D(portrait, vec2(u, 1. - y / ${imageSize}.0))).rgb;
+  }
+
   vec3 skinAt(float y) {
-    return sRGBTransferOETF(texture2D(portrait, vec2(photoUV.x, 1. - y / ${imageSize}.0))).rgb;
+    return skinAt(photoUV.x, y);
   }
 
   float falloff(float d) { return exp(-d * d); }
@@ -37,10 +41,12 @@ const fragmentShader = `
     float mask = max(1. - smoothstep(1.12, 1.48, forehead),
                      1. - smoothstep(1.25, 1.78, socket));
     mask *= 1. - smoothstep(103., 110., x);
-    // Limite cada amostra à região de pele. O centro contém a ponta do nariz
-    // na linha das bochechas e as laterais contêm os olhos na linha da ponte.
+    // Na altura da testa, a pele do retrato vai de 140 a 336 px. Fora
+    // desse trecho, a amostra de cabelo criaria faixas nas têmporas.
+    float foreheadU = clamp(photoUV.x, 140. / ${imageSize}.0, 336. / ${imageSize}.0);
+    mask *= 1. - smoothstep(89., 103., x) * (1. - smoothstep(184., 196., y));
     float cheek = smoothstep(25., 41., x) * smoothstep(-.95, 1.5, orbit.y);
-    vec3 bare = mix(skinAt(184. + 2. * orbit.y), skinAt(282. + 3. * orbit.y), cheek);
+    vec3 bare = mix(skinAt(foreheadU, 184. + 2. * orbit.y), skinAt(282. + 3. * orbit.y), cheek);
     float shade = mix(.79, .24, expression.y);
     bare *= 1. - shade * falloff(socket / 1.22) * (1. - .52 * smoothstep(0., 1.4, orbit.y));
     float bridge = (1. - smoothstep(0., 18., x)) * smoothstep(190., 233., y);
