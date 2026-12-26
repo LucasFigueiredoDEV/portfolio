@@ -18,7 +18,7 @@ const Avatar = lazy(() => import('./component/avatar/Avatar.jsx'))
 
 function App() {
   const headerRef = useRef(null)
-  const { activeSection, pointerRef } = useAvatarControls()
+  const { activeSection, controlsRef, contentRef, onContact, projectHandlers } = useAvatarControls()
   const [language, setLanguage] = useLanguage()
   const [theme, toggleTheme] = useTheme()
   const content = translations[language]
@@ -65,6 +65,7 @@ function App() {
             <div className="d-flex flex-wrap gap-2 gap-md-3 me-2">
               {content.sections.map(({ id, title }) => (
                 <a className={`section-link text-decoration-none${activeSection === id ? ' is-active' : ''}`}
+                  onClick={id === 'contato' ? onContact : undefined}
                   href={'#' + id} key={id} aria-current={activeSection === id ? 'location' : undefined}>
                   {title}
                 </a>
@@ -82,7 +83,7 @@ function App() {
 
       <main className="container portfolio-container py-4 py-lg-5">
         <div className="portfolio-layout">
-          <div className="portfolio-content">
+          <div className="portfolio-content" ref={contentRef}>
             {content.sections.map(({ id, title, heading, description }) => (
               <section
                 className="portfolio-section d-flex flex-column justify-content-center border-bottom"
@@ -95,7 +96,7 @@ function App() {
                     {id === 'inicio' ? content.home.welcome : title}
                   </p>
                   {id === 'inicio' ? (
-                    <HomeIntro heading={heading} home={content.home} language={language} />
+                    <HomeIntro heading={heading} home={content.home} language={language} onContact={onContact} />
                   ) : id === 'sobre' ? (
                     <AboutSection heading={heading} about={content.about} />
                   ) : id === 'jornada' ? (
@@ -103,9 +104,9 @@ function App() {
                   ) : id === 'tecnologias' ? (
                     <TechStack heading={heading} tech={content.tech} />
                   ) : id === 'projetos' ? (
-                    <ProjectsSection heading={heading} projects={content.projects} />
+                    <ProjectsSection heading={heading} projects={content.projects} projectHandlers={projectHandlers} />
                   ) : id === 'contato' ? (
-                    <ContactSection heading={heading} contact={content.contact} />
+                    <ContactSection heading={heading} contact={content.contact} onContact={onContact} />
                   ) : (
                     <>
                       <h2 className="section-heading fw-bold mb-3">{heading}</h2>
@@ -122,7 +123,7 @@ function App() {
                 AvatarComponent={Avatar}
                 theme={theme}
                 activeSection={activeSection}
-                pointerRef={pointerRef}
+                controlsRef={controlsRef}
                 text={content.avatar}
               />
             </div>
