@@ -24,6 +24,7 @@ export const translations = {
       description: 'Aguardando a imagem para criar o personagem.',
     },
     home: {
+      welcome: 'Olá, seja bem-vindo!',
       roles: [
         'Entusiasta de Engenharia de Software',
         'Desenvolvedor Full Stack',
@@ -32,6 +33,9 @@ export const translations = {
         'Solucionador de Problemas',
       ],
       slogan: 'Construindo soluções. Resolvendo problemas. Criando impacto.',
+      description: 'Desenvolvedor de software com experiência em sistemas corporativos, integrações, automação de processos e modernização de aplicações, com foco em qualidade e boas práticas de engenharia.',
+      projectsLabel: 'Explorar projetos',
+      socialLabel: 'Perfis profissionais',
       resumeLabel: 'Ver currículo',
       resumeNewTab: 'abre em nova guia',
       resumeFile: 'Cuurriculo - Lucas Figueiredo.pdf',
@@ -169,6 +173,7 @@ export const translations = {
       description: 'Waiting for the image to create the character.',
     },
     home: {
+      welcome: 'Hello, welcome!',
       roles: [
         'Software Engineering Enthusiast',
         'Full Stack Developer',
@@ -177,6 +182,9 @@ export const translations = {
         'Problem Solver',
       ],
       slogan: 'Building solutions. Solving problems. Creating impact.',
+      description: 'Software developer experienced in enterprise systems, integrations, process automation, and application modernization, with a focus on quality and sound engineering practices.',
+      projectsLabel: 'Explore projects',
+      socialLabel: 'Professional profiles',
       resumeLabel: 'View CV',
       resumeNewTab: 'opens in a new tab',
       resumeFile: 'CV - Lucas Figueiredo.pdf',
