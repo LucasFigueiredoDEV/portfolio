@@ -26,13 +26,20 @@ Base de portfólio em React, Bootstrap 5, Three.js, React Three Fiber e Vite.
 
 O tema claro usa um sorriso com sobrancelhas relaxadas. O tema escuro mantém a
 [expressão da referência](docs/comparacao-avatar.png). Nos dois temas, os olhos acompanham
-o cursor e a cabeça segue o olhar com um leve atraso. Quando o cursor sai da página,
-a cabeça volta suavemente à pose da seção ativa.
+o cursor e a cabeça segue o olhar com um leve atraso. Durante a rolagem, o avatar
+olha para a coluna de conteúdo.
+
+Ao passar o mouse por um projeto ou focar um dos links do cartão com o teclado,
+o avatar olha para o cartão e levanta uma sobrancelha. Depois de 20 segundos sem
+interação, ele olha para o visitante e inclina a cabeça uma vez por pausa.
+O link de contato do menu, o e-mail e os perfis sociais ativam um sorriso breve.
+No tema claro, o sorriso fica mais aberto.
 
 Entre as piscadas espontâneas, os olhos ficam abertos por 2,5 a 5,5 segundos.
 Cada piscada dura de 400 a 460 ms, com fechamento rápido e abertura mais lenta.
 Com a preferência de movimento reduzido ativa, o avatar mantém o acompanhamento
-do olhar, sem as piscadas espontâneas ou o giro da cabeça em direção ao cursor.
+do cursor com os olhos e desativa os gestos, as piscadas e o giro da cabeça em
+direção ao cursor.
 
 Ao trocar de tema, o avatar pisca e inclina levemente a cabeça enquanto muda de expressão.
 A transição dura 0,68 segundo. Um novo clique inverte o movimento a partir da expressão atual.
@@ -53,5 +60,5 @@ Os arquivos do avatar ficam em `src/component/avatar/`.
 - `geometry.js` gera superfícies e coordenadas de textura a partir de cortes do modelo.
 - `sculpt.js` define os contornos e o relevo do rosto, das orelhas, das mechas e da roupa.
 - `Eyes.jsx` desenha as pálpebras, as íris e os reflexos sobre duas superfícies curvas. `useEyeTracking.js` suaviza o movimento do olhar.
-- `useAvatarControls.js` acompanha o ponteiro e a seção ativa.
+- `useAvatarControls.js` acompanha o ponteiro, a seção ativa, a rolagem e as interações com os projetos e contatos.
 - `useAvatarMotion.js` sincroniza a piscada, a expressão e a inclinação da cabeça. Também define a pose de cada seção identificada por `data-avatar-section` em `src/App.jsx`.
