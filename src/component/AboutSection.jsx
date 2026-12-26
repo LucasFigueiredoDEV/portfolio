@@ -20,7 +20,7 @@ function AreaIcon({ name }) {
 export default function AboutSection({ heading, about }) {
   return (
     <>
-      <h2 className="display-6 fw-bold mb-3">{heading}</h2>
+      <h2 className="section-heading fw-bold mb-3">{heading}</h2>
       <p className="text-body-secondary mb-4">{about.intro}</p>
       <div className="row g-3">
         {about.areas.map(({ id, title, description }) => (
@@ -28,7 +28,7 @@ export default function AboutSection({ heading, about }) {
             <article className="about-area-card h-100 p-3 rounded-4">
               <AreaIcon name={id} />
               <h3 className="h6 fw-semibold mt-3 mb-2">{title}</h3>
-              <p className="small text-body-secondary mb-0">{description}</p>
+              <p className="portfolio-card-description text-body-secondary mb-0">{description}</p>
             </article>
           </div>
         ))}
