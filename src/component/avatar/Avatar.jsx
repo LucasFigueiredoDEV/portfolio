@@ -6,7 +6,6 @@ import FaceSkin from './FaceSkin.jsx'
 import { centerY, expressionGeometry, imageSize } from './geometry.js'
 import { createBust, createFace, createHairAndEars } from './sculpt.js'
 import { useAvatarMotion } from './useAvatarMotion.js'
-import { useEyeTracking } from './useEyeTracking.js'
 
 function Sculpt({ build, texture, side = FrontSide }) {
   const parts = useMemo(build, [build])
@@ -17,7 +16,7 @@ function Sculpt({ build, texture, side = FrontSide }) {
   ))
 }
 
-function Avatar({ activeSection, pointerRef, theme }) {
+function Avatar({ activeSection, controlsRef, theme }) {
   const headRef = useRef(null)
   const texture = useLoader(TextureLoader, import.meta.env.BASE_URL + 'foto-ia.jpg')
   texture.colorSpace = SRGBColorSpace
@@ -26,8 +25,7 @@ function Avatar({ activeSection, pointerRef, theme }) {
   // Deixe margem para as pontas de cabelo e prenda os ombros à base do quadro.
   const scale = Math.min(size.width / 405, size.height / (imageSize + 34))
   const bottom = (imageSize - centerY - 1) * scale - size.height / 2
-  const gaze = useEyeTracking(pointerRef)
-  const expression = useAvatarMotion(activeSection, headRef, theme, gaze)
+  const { gaze, expression } = useAvatarMotion(activeSection, headRef, theme, controlsRef)
 
   return (
     <group scale={scale} position={[0, bottom, 0]}>
