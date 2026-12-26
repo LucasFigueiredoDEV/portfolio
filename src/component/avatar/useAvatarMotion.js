@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { MathUtils, Vector2 } from 'three'
+import { MathUtils, Vector4 } from 'three'
+import { useEyeTracking } from './useEyeTracking.js'
 
 // A referência só cobre a vista frontal. Mantemos o giro dentro desse enquadramento.
 const poses = {
@@ -13,6 +14,20 @@ const poses = {
 }
 
 const duration = 0.68
+
+function contactSmile(controls, phase, delta, reduced) {
+  if (reduced) {
+    controls.contactRemaining = 0
+    phase.current = 0
+    return 0
+  }
+  // Pause ao abrir um perfil em outra aba. Cliques seguidos prolongam o sorriso.
+  const step = document.hidden ? 0 : Math.min(delta, .1)
+  const smiling = controls.contactRemaining > 0
+  controls.contactRemaining = Math.max(0, controls.contactRemaining - step)
+  phase.current = MathUtils.clamp(phase.current + (smiling ? step / .35 : -step / .65), 0, 1)
+  return MathUtils.smoothstep(phase.current, 0, 1)
+}
 
 function naturalBlink(blink, time, changingTheme) {
   // A troca de tema tem sua própria piscada. Termine somente a que já começou.
@@ -32,21 +47,23 @@ function naturalBlink(blink, time, changingTheme) {
   return MathUtils.smoothstep(progress, 0, .33) * (1 - MathUtils.smoothstep(progress, .46, 1))
 }
 
-export function useAvatarMotion(activeSection, headRef, theme, gaze) {
+export function useAvatarMotion(activeSection, headRef, theme, controlsRef) {
   const target = theme === 'light' ? 1 : 0
   const phase = useRef(target)
+  const smilePhase = useRef(0)
   const sectionNod = useRef(0)
   const blink = useRef({ start: null, duration: 0 })
   const [reduced] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)'))
-  // Os materiais do rosto e dos olhos compartilham o sorriso (x) e a piscada (y).
-  const [expression] = useState(() => new Vector2(target, 0))
+  const look = useEyeTracking(controlsRef, reduced)
+  // Sorriso, piscada, intensidade extra do sorriso e elevação da sobrancelha.
+  const [expression] = useState(() => new Vector4(target, 0, 0, 0))
 
   useFrame(({ clock }, delta) => {
     const head = headRef.current
     const pose = poses[activeSection] ?? poses.inicio
     const time = clock.elapsedTime
     const idle = reduced.matches ? 0 : Math.sin(time * 1.4)
-    const nod = activeSection === 'contato' ? 0.04 * Math.sin(time * 2.1) : 0
+    const { gaze, interest, curiosity } = look
     const blend = reduced.matches ? 1 : 1 - Math.exp(-5 * delta)
 
     // Percorra a mesma curva nos dois sentidos, inclusive ao inverter no meio.
@@ -55,18 +72,23 @@ export function useAvatarMotion(activeSection, headRef, theme, gaze) {
     phase.current = t
     const themeBlink = MathUtils.smoothstep(t, .30, .47) * (1 - MathUtils.smoothstep(t, .52, .73))
     const idleBlink = reduced.matches ? 0 : naturalBlink(blink.current, time, t !== target)
-    expression.set(MathUtils.smoothstep(t, 0, 1), Math.max(themeBlink, idleBlink))
+    const smile = contactSmile(controlsRef.current, smilePhase, delta, reduced.matches)
+    const base = MathUtils.smoothstep(t, 0, 1)
+    expression.set(MathUtils.lerp(base, 1, smile), Math.max(themeBlink, idleBlink),
+      smile, Math.max(interest * .6, curiosity))
     const dip = Math.sin(Math.PI * t) ** 2
 
     // A cabeça segue a direção já suavizada do olhar, com um pequeno atraso.
-    const turn = reduced.matches ? 0 : gaze.x * .105
-    const pitch = reduced.matches ? 0 : nod - gaze.y * .075
+    const turn = reduced.matches ? 0 : gaze.x * .14
+    const pitch = reduced.matches ? 0 : -gaze.y * .075 - interest * .055
+    const poseWeight = reduced.matches ? 1 : (1 - Math.abs(gaze.x)) * (1 - curiosity)
+    const tilt = pose.tilt + interest * .085 - curiosity * .14
     head.position.y = idle * 1.4 - dip * 3
-    head.rotation.y = MathUtils.lerp(head.rotation.y, pose.turn + turn + idle * 0.012, blend)
-    head.rotation.z = MathUtils.lerp(head.rotation.z, pose.tilt + idle * 0.006, blend)
+    head.rotation.y = MathUtils.lerp(head.rotation.y, pose.turn * poseWeight + turn + idle * .012, blend)
+    head.rotation.z = MathUtils.lerp(head.rotation.z, tilt + idle * .006, blend)
     sectionNod.current = MathUtils.lerp(sectionNod.current, pose.nod + pitch, blend)
     head.rotation.x = sectionNod.current + dip * .065
   })
 
-  return expression
+  return { expression, gaze: look.gaze }
 }
