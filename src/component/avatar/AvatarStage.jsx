@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react'
 
 const AvatarCanvas = lazy(() => import('./AvatarCanvas.jsx'))
 
-function AvatarStage({ activeSection, pointerRef, AvatarComponent, text, theme }) {
+function AvatarStage({ activeSection, controlsRef, AvatarComponent, text, theme }) {
   const [speaking, setSpeaking] = useState(false)
 
   useEffect(() => {
@@ -24,7 +24,7 @@ function AvatarStage({ activeSection, pointerRef, AvatarComponent, text, theme }
                 AvatarComponent={AvatarComponent}
                 theme={theme}
                 activeSection={activeSection}
-                pointerRef={pointerRef}
+                controlsRef={controlsRef}
                 unavailableText={text.unavailable}
               />
             </Suspense>
