@@ -1,4 +1,8 @@
 import { useEffect, useState } from 'react'
+import { socialProfiles } from './socialProfiles.js'
+import SocialIcon from './SocialIcon.jsx'
+
+const introProfiles = socialProfiles.filter(({ name }) => name === 'GitHub' || name === 'LinkedIn')
 
 function TypedRoles({ roles }) {
   const [state, setState] = useState({ index: 0, length: 0, deleting: false })
@@ -46,21 +50,33 @@ function TypedRoles({ roles }) {
 export default function HomeIntro({ heading, home, language }) {
   return (
     <>
-      <h1 className="display-5 fw-bold mb-3">{heading}</h1>
+      <h1 className="home-name fw-bold mb-3">{heading}</h1>
       <TypedRoles key={language} roles={home.roles} />
       <p className="home-slogan lead fw-medium mb-0">{home.slogan}</p>
-      <a className="btn btn-outline-secondary align-self-start d-inline-flex align-items-center gap-2 mt-4"
-        href={import.meta.env.BASE_URL + encodeURIComponent(home.resumeFile)}
-        target="_blank" rel="noopener noreferrer"
-        aria-label={`${home.resumeLabel} (${home.resumeNewTab})`}>
-        {home.resumeLabel}
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
-          stroke="currentColor" strokeWidth="2" strokeLinecap="round"
-          strokeLinejoin="round" aria-hidden="true">
-          <path d="M14 4h6v6M20 4l-9 9" />
-          <path d="M20 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h5" />
-        </svg>
-      </a>
+      <p className="home-description text-body-secondary mt-3 mb-0">{home.description}</p>
+      <div className="d-flex flex-wrap align-items-center gap-2 mt-4">
+        <a className="btn btn-primary home-projects-link" href="#projetos">{home.projectsLabel}</a>
+        <a className="btn btn-outline-secondary d-inline-flex align-items-center gap-2"
+          href={import.meta.env.BASE_URL + encodeURIComponent(home.resumeFile)}
+          target="_blank" rel="noopener noreferrer"
+          aria-label={`${home.resumeLabel} (${home.resumeNewTab})`}>
+          {home.resumeLabel}
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" strokeWidth="2" strokeLinecap="round"
+            strokeLinejoin="round" aria-hidden="true">
+            <path d="M14 4h6v6M20 4l-9 9" />
+            <path d="M20 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h5" />
+          </svg>
+        </a>
+      </div>
+      <nav className="d-flex align-items-center gap-2 mt-3" aria-label={home.socialLabel}>
+        {introProfiles.map(({ name, href, icon }) => (
+          <a className="home-social-link rounded-3" href={href} key={name}
+            target="_blank" rel="noopener noreferrer" aria-label={name} title={name}>
+            <SocialIcon icon={icon} />
+          </a>
+        ))}
+      </nav>
     </>
   )
 }
