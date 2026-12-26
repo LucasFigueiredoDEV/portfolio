@@ -1,7 +1,7 @@
 import { Suspense } from 'react'
 import { Canvas } from '@react-three/fiber'
 
-function AvatarCanvas({ AvatarComponent, activeSection, pointerRef, unavailableText, theme }) {
+function AvatarCanvas({ AvatarComponent, activeSection, controlsRef, unavailableText, theme }) {
   return (
     <Canvas
       orthographic
@@ -11,7 +11,7 @@ function AvatarCanvas({ AvatarComponent, activeSection, pointerRef, unavailableT
       gl={{ alpha: true, antialias: true }}
     >
       <Suspense fallback={null}>
-        <AvatarComponent activeSection={activeSection} pointerRef={pointerRef} theme={theme} />
+        <AvatarComponent activeSection={activeSection} controlsRef={controlsRef} theme={theme} />
       </Suspense>
     </Canvas>
   )
