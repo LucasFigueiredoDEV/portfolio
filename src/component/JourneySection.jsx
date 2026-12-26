@@ -5,7 +5,7 @@ export default function JourneySection({ heading, journey }) {
 
   return (
     <>
-      <h2 className="journey-heading display-6 fw-bold text-center mb-5">{heading}</h2>
+      <h2 className="journey-heading section-heading fw-bold text-center mb-5">{heading}</h2>
       <ol className="journey-list list-unstyled mb-0" id="journey-entries">
         {journey.entries.slice(0, visibleCount).map(entry => (
           <li className={`journey-entry ${entry.current ? 'is-current' : 'is-previous'}`} key={entry.id}>
