@@ -22,7 +22,7 @@ function eyeCap(side, smiling) {
 
 const vertexShader = `
   attribute vec3 smilePosition;
-  uniform vec2 expression;
+  uniform vec4 expression;
   varying vec2 point;
   varying vec2 radii;
   void main() {
@@ -35,7 +35,7 @@ const vertexShader = `
 
 const fragmentShader = `
   uniform vec2 gaze;
-  uniform vec2 expression;
+  uniform vec4 expression;
   uniform float side;
   varying vec2 radii;
   varying vec2 point;
@@ -44,7 +44,7 @@ const fragmentShader = `
   float lidDistance(vec2 p) {
     float t = -side * p.x;
     // A bochecha eleva um pouco a pálpebra inferior no sorriso.
-    p.y += expression.x * .07 * smoothstep(.2, 1., p.y) * (1. - p.x * p.x);
+    p.y += (expression.x * .07 + expression.z * .18) * smoothstep(.2, 1., p.y) * (1. - p.x * p.x);
     // A curva inferior da referência se estende até o canto junto ao nariz.
     p.x += (1. - expression.x) * side * .115 * smoothstep(.05, .8, p.y) * smoothstep(-.1, .65, t);
     float rim = (length(p) - 1.) * radii.y;
