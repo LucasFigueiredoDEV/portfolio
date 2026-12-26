@@ -63,7 +63,7 @@ function Technology({ id, name }) {
 export default function TechStack({ heading, tech }) {
   return (
     <>
-      <h2 className="display-6 fw-bold mb-3">{heading}</h2>
+      <h2 className="section-heading fw-bold mb-3">{heading}</h2>
       <p className="text-body-secondary mb-4">{tech.intro}</p>
       <div className="tech-panel rounded-4 p-3 p-sm-4">
         {groups.map(group => (
