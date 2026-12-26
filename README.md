@@ -1,0 +1,57 @@
+# Meu Portfólio
+
+Base de portfólio em React, Bootstrap 5, Three.js, React Three Fiber e Vite.
+
+## Desenvolvimento
+
+    npm install
+    npm run dev
+
+## Produção
+
+    npm run build
+    npm run preview
+
+## Estrutura
+
+- `src/component/LanguageSelector.jsx`: dropdown de idiomas com bandeira e nome.
+- `src/component/ThemeToggle.jsx` e `src/theme/useTheme.js`: alternância entre temas claro e escuro, com preferência salva.
+- `src/locales/translations.js`: textos em português e inglês.
+- `src/locales/useLanguage.js`: idioma inicial do navegador e preferência salva.
+- `public/flags/brasil.png` e `public/flags/eua.png`: imagens usadas pelo seletor. Caso falhem ao carregar, ele mostra emojis.
+
+## Avatar em Three.js
+
+![Avatar sorrindo no tema claro e com expressão séria no tema escuro](docs/temas-avatar.png)
+
+O tema claro usa um sorriso com sobrancelhas relaxadas. O tema escuro mantém a
+[expressão da referência](docs/comparacao-avatar.png). Nos dois temas, os olhos acompanham
+o cursor e a cabeça segue o olhar com um leve atraso. Quando o cursor sai da página,
+a cabeça volta suavemente à pose da seção ativa.
+
+Entre as piscadas espontâneas, os olhos ficam abertos por 2,5 a 5,5 segundos.
+Cada piscada dura de 400 a 460 ms, com fechamento rápido e abertura mais lenta.
+Com a preferência de movimento reduzido ativa, o avatar mantém o acompanhamento
+do olhar, sem as piscadas espontâneas ou o giro da cabeça em direção ao cursor.
+
+Ao trocar de tema, o avatar pisca e inclina levemente a cabeça enquanto muda de expressão.
+A transição dura 0,68 segundo. Um novo clique inverte o movimento a partir da expressão atual.
+Com a opção de reduzir movimento ativa no sistema, a troca é imediata.
+
+[Ver a animação nos dois sentidos](docs/transicao-temas.webp)
+
+O busto usa `public/foto-ia.jpg` como textura. A câmera ortográfica preserva as proporções
+da imagem de 460 × 460 pixels. A luz e as sombras da referência fazem parte da textura.
+Os giros são curtos porque a foto cobre apenas a frente do personagem. Para trocar de
+retrato, ajuste os contornos da malha e as posições dos olhos à nova imagem.
+
+Os arquivos do avatar ficam em `src/component/avatar/`.
+
+- `AvatarStage.jsx` e `AvatarCanvas.jsx` carregam a cena e configuram a câmera.
+- `Avatar.jsx` posiciona o busto e compartilha a expressão entre o rosto e os olhos.
+- `FaceSkin.jsx` anima o relevo do rosto, as sobrancelhas e o sorriso.
+- `geometry.js` gera superfícies e coordenadas de textura a partir de cortes do modelo.
+- `sculpt.js` define os contornos e o relevo do rosto, das orelhas, das mechas e da roupa.
+- `Eyes.jsx` desenha as pálpebras, as íris e os reflexos sobre duas superfícies curvas. `useEyeTracking.js` suaviza o movimento do olhar.
+- `useAvatarControls.js` acompanha o ponteiro e a seção ativa.
+- `useAvatarMotion.js` sincroniza a piscada, a expressão e a inclinação da cabeça. Também define a pose de cada seção identificada por `data-avatar-section` em `src/App.jsx`.
