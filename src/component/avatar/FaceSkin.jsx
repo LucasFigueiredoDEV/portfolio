@@ -3,7 +3,7 @@ import { centerY, imageSize } from './geometry.js'
 
 const vertexShader = `
   attribute vec3 smilePosition;
-  uniform vec2 expression;
+  uniform vec4 expression;
   varying vec2 photoUV;
   varying vec2 face;
   void main() {
@@ -18,7 +18,7 @@ const vertexShader = `
 // Ao mover os traços, a pele ao redor fornece os tons das áreas descobertas.
 const fragmentShader = `
   uniform sampler2D portrait;
-  uniform vec2 expression;
+  uniform vec4 expression;
   varying vec2 photoUV;
   varying vec2 face;
 
@@ -32,6 +32,10 @@ const fragmentShader = `
 
   float falloff(float d) { return exp(-d * d); }
   float edge(float d) { return 1. - smoothstep(-.7, .7, d); }
+
+  float browRaise() {
+    return expression.w * 8. * smoothstep(0., 30., face.x);
+  }
 
   vec3 brows(vec3 skin, float x, float y, float lift) {
     vec2 orbit = vec2(x - 56.5, y - 235.) / mix(vec2(37.5), vec2(36., 31.5), expression.x);
@@ -59,7 +63,7 @@ const fragmentShader = `
     float span = mix(50., 43., lift);
     float t = (x - 55.) / span;
     float frown = 215. - 14. * smoothstep(20., 85., x) + 10. * smoothstep(89., 105., x);
-    float arch = mix(frown, 182. + 11. * t * t + 4. * t, lift);
+    float arch = mix(frown, 182. + 11. * t * t + 4. * t, lift) - browRaise();
     float thick = (12. - 4. * smoothstep(34., 86., x)) * (1. - smoothstep(.72, 1., t));
     thick *= sqrt(max(0., 1. - pow(max(-t, 0.), 16.)));
     float width = mix(thick, 8. * sqrt(max(0., 1. - t * t)) * (1. - .55 * t), lift);
@@ -80,11 +84,11 @@ const fragmentShader = `
 
     // Os cantos da boca sobem antes da abertura do sorriso.
     float openMouth = smoothstep(.25, 1., amount);
-    float span = mix(33., 43., amount);
-    float cornerY = mix(328., 315., amount);
+    float span = mix(33., 43., amount) + 6. * expression.z;
+    float cornerY = mix(328., 315., amount) - 4. * expression.z;
     float t = x / span;
     float upper = mix(318. + 5. * amount, cornerY, t * t);
-    float lower = mix(326. + 17. * openMouth, cornerY, t * t);
+    float lower = mix(326. + 17. * openMouth + 3. * expression.z, cornerY, t * t);
     float lip = max(y - lower, upper - y);
     float corner = falloff((x - span) / 5.) * falloff((y - cornerY) / 4.);
     skin *= 1. - .34 * falloff((y - upper) / 3.) * edge(x - span) - .29 * corner;
@@ -103,7 +107,10 @@ const fragmentShader = `
   void main() {
     float x = abs(face.x - 1.);
     float y = face.y;
-    vec3 skin = sRGBTransferOETF(texture2D(portrait, photoUV)).rgb;
+    // A sobrancelha séria vem da foto e acompanha a sobrancelha desenhada.
+    float shift = browRaise() * smoothstep(172., 191., y) * (1. - smoothstep(208., 222., y))
+                  * (1. - smoothstep(93., 111., x));
+    vec3 skin = sRGBTransferOETF(texture2D(portrait, photoUV - vec2(0., shift / ${imageSize}.0))).rgb;
     float lift = smoothstep(.0, .91, expression.x);
     float amount = smoothstep(.07, 1., expression.x);
     if (y > 160. && y < 310.) {
