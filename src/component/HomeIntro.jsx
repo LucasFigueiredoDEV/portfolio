@@ -47,7 +47,7 @@ function TypedRoles({ roles }) {
   )
 }
 
-export default function HomeIntro({ heading, home, language }) {
+export default function HomeIntro({ heading, home, language, onContact }) {
   return (
     <>
       <h1 className="home-name fw-bold mb-3">{heading}</h1>
@@ -71,7 +71,7 @@ export default function HomeIntro({ heading, home, language }) {
       </div>
       <nav className="d-flex align-items-center gap-2 mt-3" aria-label={home.socialLabel}>
         {introProfiles.map(({ name, href, icon }) => (
-          <a className="home-social-link rounded-3" href={href} key={name}
+          <a className="home-social-link rounded-3" href={href} key={name} onClick={onContact}
             target="_blank" rel="noopener noreferrer" aria-label={name} title={name}>
             <SocialIcon icon={icon} />
           </a>
