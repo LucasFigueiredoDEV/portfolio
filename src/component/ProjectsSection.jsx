@@ -21,14 +21,14 @@ function ProjectLink({ href, label, icon }) {
   )
 }
 
-export default function ProjectsSection({ heading, projects }) {
+export default function ProjectsSection({ heading, projects, projectHandlers }) {
   return (
     <>
       <h2 className="section-heading fw-bold mb-4">{heading}</h2>
       <div className="row g-3">
         {projects.items.map(project => (
           <div className="col-12 col-md-6" key={project.id}>
-            <article className="project-card rounded-4 p-3 h-100">
+            <article className="project-card rounded-4 p-3 h-100" {...projectHandlers}>
               <div className="d-flex align-items-start justify-content-between gap-2">
                 <h3 className="h5 fw-semibold mb-3">{project.title}</h3>
                 {project.featured && <span className="project-star" role="img" aria-label={projects.featuredLabel}>★</span>}
