@@ -1,24 +1,23 @@
 import { useState } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { MathUtils, Vector2 } from 'three'
-
-const idleDelay = 20000
+import { sleepDelay } from './useAvatarControls.js'
 
 export function useEyeTracking(controlsRef, reduced) {
   const [look] = useState(() => ({ gaze: new Vector2(), interest: 0, curiosity: 0 }))
 
   useFrame(({ size }, delta) => {
-    const { pointer, project, content, scrollUntil, lastActivity } = controlsRef.current
+    const { pointer, project, content, scrollUntil, lastActivity, sleeping } = controlsRef.current
     const now = performance.now()
-    const idle = now - lastActivity - idleDelay
+    const idle = now - lastActivity
     const scrolling = !reduced.matches && now < scrollUntil
-    const curious = !reduced.matches && idle >= 0 && idle < 2200
-    const inspecting = !reduced.matches && !scrolling && !curious && project && now - project.since > 120
+    const curious = !reduced.matches && !sleeping && idle >= sleepDelay - 2200 && idle < sleepDelay
+    const inspecting = !reduced.matches && !sleeping && !scrolling && !curious && project && now - project.since > 120
     let target = pointer.active ? pointer : null
-    if (scrolling) {
-      target = content
-    } else if (curious) {
+    if (sleeping || curious) {
       target = null
+    } else if (scrolling) {
+      target = content
     } else if (inspecting) {
       if (!project.center) {
         const { left, top, width, height } = project.card.getBoundingClientRect()
