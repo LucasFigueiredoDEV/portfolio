@@ -62,7 +62,7 @@ function LanguageSelector({ language, label, onChange }) {
         type="button"
       >
         <Flag option={selected} />
-        <span>{selected.name}</span>
+        <span className="language-name">{selected.name}</span>
       </button>
       <ul className={'dropdown-menu dropdown-menu-end' + (open ? ' show' : '')} id={menuId}>
         {options.map((option) => (
