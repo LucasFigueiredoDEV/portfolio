@@ -25,17 +25,17 @@ function Avatar({ activeSection, controlsRef, theme }) {
   // Deixe margem para as pontas de cabelo e prenda os ombros à base do quadro.
   const scale = Math.min(size.width / 405, size.height / (imageSize + 34))
   const bottom = (imageSize - centerY - 1) * scale - size.height / 2
-  const { gaze, expression } = useAvatarMotion(activeSection, headRef, theme, controlsRef)
+  const { gaze, expression, reaction } = useAvatarMotion(activeSection, headRef, theme, controlsRef)
 
   return (
     <group scale={scale} position={[0, bottom, 0]}>
       <Sculpt build={createBust} texture={texture} side={DoubleSide} />
       <group ref={headRef}>
         <mesh geometry={face}>
-          <FaceSkin texture={texture} expression={expression} />
+          <FaceSkin texture={texture} expression={expression} reaction={reaction} />
         </mesh>
         <Sculpt build={createHairAndEars} texture={texture} />
-        <Eyes gaze={gaze} expression={expression} />
+        <Eyes gaze={gaze} expression={expression} reaction={reaction} />
       </group>
     </group>
   )
