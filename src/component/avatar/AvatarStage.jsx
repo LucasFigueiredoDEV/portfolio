@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
+import AvatarErrorBoundary from './AvatarErrorBoundary.jsx'
 
 const AvatarCanvas = lazy(() => import('./AvatarCanvas.jsx'))
 
@@ -19,15 +20,17 @@ function AvatarStage({ activeSection, controlsRef, AvatarComponent, text, theme 
       {AvatarComponent ? (
         <>
           <div className="avatar-render-surface" role="img" aria-label={text.alt[theme]}>
-            <Suspense fallback={<div className="p-4 text-body-secondary">{text.loading}</div>}>
-              <AvatarCanvas
-                AvatarComponent={AvatarComponent}
-                theme={theme}
-                activeSection={activeSection}
-                controlsRef={controlsRef}
-                unavailableText={text.unavailable}
-              />
-            </Suspense>
+            <AvatarErrorBoundary message={text.unavailable}>
+              <Suspense fallback={<div className="p-4 text-body-secondary">{text.loading}</div>}>
+                <AvatarCanvas
+                  AvatarComponent={AvatarComponent}
+                  theme={theme}
+                  activeSection={activeSection}
+                  controlsRef={controlsRef}
+                  unavailableText={text.unavailable}
+                />
+              </Suspense>
+            </AvatarErrorBoundary>
           </div>
           <button
             type="button"
