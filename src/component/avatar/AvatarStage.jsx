@@ -29,7 +29,7 @@ function Gust({ wind, cursor }) {
   )
 }
 
-function AvatarStage({ activeSection, controlsRef, AvatarComponent, text, theme }) {
+function AvatarStage({ activeSection, controlsRef, AvatarComponent, sleeping, text, theme }) {
   const { action, cursor, triggerProps } = useAvatarGestures(controlsRef)
   const speaking = action?.type === 'greet'
 
@@ -41,7 +41,7 @@ function AvatarStage({ activeSection, controlsRef, AvatarComponent, text, theme 
     >
       {AvatarComponent ? (
         <>
-          <div className="avatar-render-surface" role="img" aria-label={text.alt[theme]}>
+          <div className="avatar-render-surface" role="img" aria-label={sleeping ? text.sleeping : text.alt[theme]}>
             <AvatarErrorBoundary message={text.unavailable}>
               <Suspense fallback={<div className="p-4 text-body-secondary">{text.loading}</div>}>
                 <AvatarCanvas
@@ -65,6 +65,11 @@ function AvatarStage({ activeSection, controlsRef, AvatarComponent, text, theme 
             <span className="avatar-face" aria-hidden="true" />
           </button>
           {action?.wind && <Gust wind={action.wind} cursor={cursor} />}
+          {sleeping && (
+            <div className="avatar-zzz" aria-hidden="true">
+              {[0, 1, 2, 3, 4].map(i => <span key={i} style={{ '--step': i }}>Z</span>)}
+            </div>
+          )}
           <div role="status">
             {speaking && <span className="avatar-bubble">{text.greeting}</span>}
             {action && !speaking && <span className="visually-hidden">{text[action.type]}</span>}
