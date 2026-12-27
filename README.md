@@ -1,16 +1,26 @@
-# Meu Portfólio
+# Portfólio de Lucas Figueiredo
 
-Base de portfólio em React, Bootstrap 5, Three.js, React Three Fiber e Vite.
+[Portfólio bilíngue](https://lulucasdev.com/) em React, Bootstrap 5, Three.js, React Three Fiber e Vite.
+Inclui currículo em português e inglês, projetos, temas claro e escuro e um avatar interativo.
+O radar de atributos usa SVG e exibe valores fictícios para diversão.
 
 ## Desenvolvimento
 
-    npm install
+    npm ci
     npm run dev
 
 ## Produção
 
     npm run build
     npm run preview
+
+Para publicar na raiz do domínio, envie o conteúdo de `dist/` para a hospedagem estática.
+Ao mudar o domínio, atualize a URL canônica e os campos Open Graph em `index.html`,
+além do link do projeto em `src/locales/translations.js`.
+
+Antes de lançar, confira os dois currículos, as traduções, o menu em telas pequenas
+e o foco pelo teclado. Teste a prévia de compartilhamento e execute o Lighthouse
+também na URL pública para incluir a rede, a compressão e o cache do servidor.
 
 ## Estrutura
 
