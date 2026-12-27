@@ -1,11 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
 
+export const sleepDelay = 20000
+
 export function useAvatarControls() {
   const [activeSection, setActiveSection] = useState('inicio')
+  const [idle, setIdle] = useState(false)
+  const [sleepSelected, setSleepSelected] = useState(false)
+  const sleeping = idle || sleepSelected
   const contentRef = useRef(null)
   const controlsRef = useRef({
     pointer: { x: 0, y: 0, active: false },
     reaction: null,
+    stat: null,
+    sleeping: false,
     lastActivity: 0,
     contactRemaining: 0,
     scrollUntil: 0,
@@ -13,8 +20,24 @@ export function useAvatarControls() {
     project: null,
   })
 
+  useEffect(() => {
+    controlsRef.current.sleeping = sleeping
+    if (sleeping) controlsRef.current.stat = null
+  }, [sleeping])
+
   function onContact() {
+    controlsRef.current.stat = null
     controlsRef.current.contactRemaining = 1.55
+  }
+
+  function onStatInteraction(id) {
+    setSleepSelected(id === 'sleep')
+    if (!id || id === 'sleep') return
+    // Um clique logo após passar o mouse não deve reiniciar a expressão.
+    const { stat } = controlsRef.current
+    const start = performance.now()
+    if (stat?.id === id && start - stat.start < 500) return
+    controlsRef.current.stat = { id, start }
   }
 
   function lookAtProject(event) {
@@ -38,8 +61,29 @@ export function useAvatarControls() {
 
   useEffect(() => {
     const controls = controlsRef.current
+    let timer
+    // Reavalie o tempo restante sem reiniciar um temporizador a cada pixel.
+    function checkIdle() {
+      const remaining = sleepDelay - (performance.now() - controls.lastActivity)
+      if (remaining > 0 || controls.reaction) {
+        timer = window.setTimeout(checkIdle, Math.max(remaining, 250))
+        return
+      }
+      timer = null
+      setIdle(true)
+    }
     const markActivity = () => {
       controls.lastActivity = performance.now()
+      if (timer == null) {
+        setIdle(false)
+        timer = window.setTimeout(checkIdle, sleepDelay)
+      }
+    }
+    const onVisibility = () => {
+      window.clearTimeout(timer)
+      timer = null
+      setIdle(false)
+      if (!document.hidden) markActivity()
     }
     const updatePointer = (event) => {
       markActivity()
@@ -62,7 +106,8 @@ export function useAvatarControls() {
       controls.scrollUntil = controls.lastActivity + 600
     }
 
-    markActivity()
+    onVisibility()
+    document.addEventListener('visibilitychange', onVisibility)
     window.addEventListener('pointermove', updatePointer)
     window.addEventListener('pointerdown', markActivity)
     window.addEventListener('keydown', markActivity)
@@ -71,6 +116,8 @@ export function useAvatarControls() {
     window.addEventListener('blur', resetPointer)
     document.addEventListener('pointerleave', resetPointer)
     return () => {
+      window.clearTimeout(timer)
+      document.removeEventListener('visibilitychange', onVisibility)
       window.removeEventListener('pointermove', updatePointer)
       window.removeEventListener('pointerdown', markActivity)
       window.removeEventListener('keydown', markActivity)
@@ -99,5 +146,5 @@ export function useAvatarControls() {
     return () => observer.disconnect()
   }, [])
 
-  return { activeSection, controlsRef, contentRef, onContact, projectHandlers }
+  return { activeSection, controlsRef, contentRef, onContact, onStatInteraction, projectHandlers, sleeping }
 }
