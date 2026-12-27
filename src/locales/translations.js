@@ -14,6 +14,10 @@ export const translations = {
     },
     avatar: {
       greet: 'Cumprimentar o Lucas',
+      gestures: 'Ative três ou seis vezes seguidas para provocar uma reação. Também é possível arrastar o rosto.',
+      shake: 'Lucas ficou irritado.',
+      blow: 'Lucas soprou para longe!',
+      drag: 'Lucas ficou furioso!',
       greeting: 'Oi, eu sou o Lucas! 👋',
       alt: {
         light: 'Avatar 3D sorridente, com cabelo preto e gola alta escura',
@@ -163,6 +167,10 @@ export const translations = {
     },
     avatar: {
       greet: 'Say hi to Lucas',
+      gestures: 'Activate three or six times in a row for a reaction. You can also drag the face.',
+      shake: 'Lucas is annoyed.',
+      blow: 'Lucas blew a gust of air!',
+      drag: 'Lucas is furious!',
       greeting: 'Hi, I’m Lucas! 👋',
       alt: {
         light: 'Smiling 3D avatar with black hair and a dark turtleneck',
