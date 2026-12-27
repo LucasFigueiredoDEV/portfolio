@@ -35,6 +35,16 @@ interação, ele olha para o visitante e inclina a cabeça uma vez por pausa.
 O link de contato do menu, o e-mail e os perfis sociais ativam um sorriso breve.
 No tema claro, o sorriso fica mais aberto.
 
+Um clique no avatar alterna a saudação. Com até 600 ms entre cliques, o terceiro
+deixa o avatar irritado e ele balança a cabeça. No sexto, ele enche as bochechas
+e sopra na direção do clique. O cursor que voa é uma cópia visual e desaparece
+se o visitante mover o mouse. Toques, Enter e Espaço também ativam a sequência.
+
+Arrastar o rosto deixa o avatar furioso, vira a cabeça na direção do gesto e faz
+a página tremer brevemente. Em telas de toque, a área ao redor do rosto continua
+livre para rolagem. Esc interrompe a reação. Com movimento reduzido, os gestos
+de clique e arraste mudam apenas a expressão, sem tremor, balanço ou rajada.
+
 Entre as piscadas espontâneas, os olhos ficam abertos por 2,5 a 5,5 segundos.
 Cada piscada dura de 400 a 460 ms, com fechamento rápido e abertura mais lenta.
 Com a preferência de movimento reduzido ativa, o avatar mantém o acompanhamento
@@ -61,4 +71,5 @@ Os arquivos do avatar ficam em `src/component/avatar/`.
 - `sculpt.js` define os contornos e o relevo do rosto, das orelhas, das mechas e da roupa.
 - `Eyes.jsx` desenha as pálpebras, as íris e os reflexos sobre duas superfícies curvas. `useEyeTracking.js` suaviza o movimento do olhar.
 - `useAvatarControls.js` acompanha o ponteiro, a seção ativa, a rolagem e as interações com os projetos e contatos.
+- `useAvatarGestures.js` reconhece cliques consecutivos e arrastes e define a direção do sopro.
 - `useAvatarMotion.js` sincroniza a piscada, a expressão e a inclinação da cabeça. Também define a pose de cada seção identificada por `data-avatar-section` em `src/App.jsx`.
