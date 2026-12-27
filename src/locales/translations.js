@@ -1,6 +1,6 @@
 export const translations = {
   'pt-BR': {
-    documentTitle: 'Meu Portfólio',
+    documentTitle: 'Lucas Figueiredo | Desenvolvedor de Software',
     siteTitle: 'lulucasdev',
     navigationLabel: 'Navegação do portfólio',
     menu: { open: 'Abrir menu', close: 'Fechar menu' },
@@ -171,7 +171,7 @@ export const translations = {
     ],
   },
   'en-US': {
-    documentTitle: 'My Portfolio',
+    documentTitle: 'Lucas Figueiredo | Software Developer',
     siteTitle: 'lulucasdev',
     navigationLabel: 'Portfolio navigation',
     menu: { open: 'Open menu', close: 'Close menu' },
