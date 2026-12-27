@@ -71,6 +71,7 @@ body { min-width: 320px; background-color: var(--bs-tertiary-bg); color: var(--b
 :root { --home-code-accent: #075e74; }
 html[data-bs-theme="dark"] { --home-code-accent: #75e3c2; }
 .home-role {
+  display: grid;
   width: fit-content;
   max-width: 100%;
   min-height: 4.5rem;
@@ -85,7 +86,9 @@ html[data-bs-theme="dark"] { --home-code-accent: #75e3c2; }
   font-weight: 600;
   overflow-wrap: anywhere;
 }
-.home-cursor { display: inline-block; height: 1em; margin-left: .12em; border-right: .12em solid currentColor; vertical-align: -.12em; animation: home-cursor-blink .8s steps(1) infinite; }
+.home-role-size, .home-role-text { grid-area: 1 / 1; }
+.home-role-size { visibility: hidden; }
+.home-cursor { display: inline-block; height: 1em; margin-inline: .12em -.24em; border-right: .12em solid currentColor; vertical-align: -.12em; animation: home-cursor-blink .8s steps(1) infinite; }
 .home-slogan { max-width: 36rem; }
 .about-area-card { background-color: var(--bs-secondary-bg); border: 1px solid var(--bs-border-color); }
 .about-area-icon { display: block; }
@@ -273,6 +276,11 @@ html[data-bs-theme="dark"] .avatar-stage {
   from { opacity: 0; transform: translateY(.25rem) scale(.94); }
 }
 .avatar-placeholder { position: absolute; inset: 0; pointer-events: none; }
+.portfolio-header-controls .dropdown-menu-end {
+  top: 100%;
+  right: 0;
+  left: auto;
+}
 .language-flag {
   display: block;
   width: 24px;
