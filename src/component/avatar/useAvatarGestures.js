@@ -75,7 +75,7 @@ export function useAvatarGestures(controlsRef) {
     event.currentTarget.setPointerCapture(event.pointerId)
     press.current = {
       id: event.pointerId, x: event.clientX, y: event.clientY,
-      range: event.currentTarget.clientWidth * .22,
+      range: event.currentTarget.clientHeight * .22,
     }
   }
 
