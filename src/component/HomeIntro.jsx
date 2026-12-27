@@ -58,14 +58,12 @@ export default function HomeIntro({ heading, home, language, onContact }) {
         <a className="btn btn-primary home-projects-link" href="#projetos">{home.projectsLabel}</a>
         <a className="btn btn-outline-secondary d-inline-flex align-items-center gap-2"
           href={import.meta.env.BASE_URL + encodeURIComponent(home.resumeFile)}
-          target="_blank" rel="noopener noreferrer"
-          aria-label={`${home.resumeLabel} (${home.resumeNewTab})`}>
+          download={home.resumeFile}>
           {home.resumeLabel}
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
             stroke="currentColor" strokeWidth="2" strokeLinecap="round"
             strokeLinejoin="round" aria-hidden="true">
-            <path d="M14 4h6v6M20 4l-9 9" />
-            <path d="M20 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h5" />
+            <path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v3h16v-3" />
           </svg>
         </a>
       </div>
