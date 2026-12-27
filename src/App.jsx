@@ -1,4 +1,4 @@
-import { lazy, useEffect, useLayoutEffect, useRef } from 'react'
+import { lazy, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import AvatarStage from './component/avatar/AvatarStage.jsx'
 import LanguageSelector from './component/LanguageSelector.jsx'
 import ThemeToggle from './component/ThemeToggle.jsx'
@@ -18,6 +18,8 @@ const Avatar = lazy(() => import('./component/avatar/Avatar.jsx'))
 
 function App() {
   const headerRef = useRef(null)
+  const menuButtonRef = useRef(null)
+  const [menuOpen, setMenuOpen] = useState(false)
   const { activeSection, controlsRef, contentRef, onContact, projectHandlers } = useAvatarControls()
   const [language, setLanguage] = useLanguage()
   const [theme, toggleTheme] = useTheme()
@@ -37,6 +39,30 @@ function App() {
       document.documentElement.style.removeProperty('--portfolio-header-height')
     }
   }, [])
+
+  useEffect(() => {
+    if (!menuOpen) return undefined
+    const closeOutside = event => {
+      if (!headerRef.current?.contains(event.target)) setMenuOpen(false)
+    }
+    const closeOnEscape = event => {
+      if (event.key !== 'Escape') return
+      setMenuOpen(false)
+      menuButtonRef.current?.focus()
+    }
+    const desktop = window.matchMedia('(min-width: 992px)')
+    const closeOnDesktop = () => {
+      if (desktop.matches) setMenuOpen(false)
+    }
+    document.addEventListener('pointerdown', closeOutside)
+    document.addEventListener('keydown', closeOnEscape)
+    desktop.addEventListener('change', closeOnDesktop)
+    return () => {
+      document.removeEventListener('pointerdown', closeOutside)
+      document.removeEventListener('keydown', closeOnEscape)
+      desktop.removeEventListener('change', closeOnDesktop)
+    }
+  }, [menuOpen])
 
   useLayoutEffect(() => {
     if (!('IntersectionObserver' in window)) return undefined
@@ -59,24 +85,45 @@ function App() {
   return (
     <div className="app-shell">
       <header className="sticky-top border-bottom bg-body" ref={headerRef}>
-        <div className="container portfolio-container py-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
-          <span className="fw-semibold">{content.siteTitle}</span>
-          <nav className="d-flex flex-wrap align-items-center gap-2 ms-auto" aria-label={content.navigationLabel}>
-            <div className="d-flex flex-wrap gap-2 gap-md-3 me-2">
-              {content.sections.map(({ id, title }) => (
-                <a className={`section-link text-decoration-none${activeSection === id ? ' is-active' : ''}`}
-                  onClick={id === 'contato' ? onContact : undefined}
-                  href={'#' + id} key={id} aria-current={activeSection === id ? 'location' : undefined}>
-                  {title}
-                </a>
-              ))}
-            </div>
+        <div className="container portfolio-container portfolio-header-inner py-3">
+          <span className="portfolio-brand fw-semibold">{content.siteTitle}</span>
+          <div className="portfolio-header-controls d-flex align-items-center gap-2">
             <ThemeToggle theme={theme} onToggle={toggleTheme} text={content.theme} />
             <LanguageSelector
               language={language}
               label={content.languageSelectorLabel}
               onChange={setLanguage}
             />
+          </div>
+          <button
+            type="button"
+            className="btn header-control portfolio-menu-toggle"
+            aria-controls="portfolio-navigation"
+            aria-expanded={menuOpen}
+            aria-label={menuOpen ? content.menu.close : content.menu.open}
+            onClick={() => setMenuOpen(open => !open)}
+            ref={menuButtonRef}
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              {menuOpen ? (
+                <path d="M5 5l14 14M19 5 5 19" />
+              ) : (
+                <path d="M4 6h16M4 12h16M4 18h16" />
+              )}
+            </svg>
+          </button>
+          <nav className={`portfolio-nav${menuOpen ? ' is-open' : ''}`} id="portfolio-navigation" aria-label={content.navigationLabel}>
+            {content.sections.map(({ id, title }) => (
+              <a className={`section-link text-decoration-none${activeSection === id ? ' is-active' : ''}`}
+                onClick={() => {
+                  setMenuOpen(false)
+                  if (id === 'contato') onContact()
+                }}
+                href={'#' + id} key={id} aria-current={activeSection === id ? 'location' : undefined}>
+                {title}
+              </a>
+            ))}
           </nav>
         </div>
       </header>
