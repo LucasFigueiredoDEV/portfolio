@@ -1,5 +1,6 @@
 import { lazy, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import AvatarStage from './component/avatar/AvatarStage.jsx'
+import DeveloperStats from './component/DeveloperStats.jsx'
 import LanguageSelector from './component/LanguageSelector.jsx'
 import ThemeToggle from './component/ThemeToggle.jsx'
 import HomeIntro from './component/HomeIntro.jsx'
@@ -20,7 +21,9 @@ function App() {
   const headerRef = useRef(null)
   const menuButtonRef = useRef(null)
   const [menuOpen, setMenuOpen] = useState(false)
-  const { activeSection, controlsRef, contentRef, onContact, projectHandlers } = useAvatarControls()
+  const {
+    activeSection, controlsRef, contentRef, onContact, onStatInteraction, projectHandlers, sleeping,
+  } = useAvatarControls()
   const [language, setLanguage] = useLanguage()
   const [theme, toggleTheme] = useTheme()
   const content = translations[language]
@@ -168,11 +171,13 @@ function App() {
             <div className="avatar-column">
               <AvatarStage
                 AvatarComponent={Avatar}
+                sleeping={sleeping}
                 theme={theme}
                 activeSection={activeSection}
                 controlsRef={controlsRef}
                 text={content.avatar}
               />
+              <DeveloperStats text={content.developerStats} sleeping={sleeping} onInteract={onStatInteraction} />
             </div>
           </div>
         </div>
