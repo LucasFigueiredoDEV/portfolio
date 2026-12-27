@@ -1,21 +1,43 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense } from 'react'
 import AvatarErrorBoundary from './AvatarErrorBoundary.jsx'
+import { useAvatarGestures } from './useAvatarGestures.js'
 
 const AvatarCanvas = lazy(() => import('./AvatarCanvas.jsx'))
 
-function AvatarStage({ activeSection, controlsRef, AvatarComponent, text, theme }) {
-  const [speaking, setSpeaking] = useState(false)
+function Gust({ wind, cursor }) {
+  const { x, y, angle, distance } = wind
+  return (
+    <>
+      <svg aria-hidden="true" className="avatar-wind" viewBox="0 -36 200 72"
+        style={{ rotate: angle + 'rad' }} fill="none" stroke="white" strokeWidth="4" strokeLinecap="round">
+        <path pathLength="1" d="M14 -3 Q47 -21 96 -16 T150 -21" />
+        <path pathLength="1" d="M18 2 Q55 -4 119 1 T191 -4" />
+        <path pathLength="1" d="M13 6 Q55 24 93 18 T137 24" />
+      </svg>
+      {cursor && (
+        <svg aria-hidden="true" className="avatar-blown-cursor" width="23" height="27" viewBox="0 0 23 27"
+          style={{
+            left: x, top: y,
+            '--travel-x': Math.cos(angle) * distance + 'px',
+            '--travel-y': Math.sin(angle) * distance + 'px',
+          }}>
+          <path fill="white" stroke="#14181b" strokeWidth="1.6" strokeLinejoin="round"
+            d="M1 1 L20 14 L12 15 L16 24 L11 26 L7 17 L1 23 Z" />
+        </svg>
+      )}
+    </>
+  )
+}
 
-  useEffect(() => {
-    if (!speaking) return
-    const timer = window.setTimeout(() => setSpeaking(false), 3500)
-    return () => window.clearTimeout(timer)
-  }, [speaking])
+function AvatarStage({ activeSection, controlsRef, AvatarComponent, text, theme }) {
+  const { action, cursor, triggerProps } = useAvatarGestures(controlsRef)
+  const speaking = action?.type === 'greet'
 
   return (
     <div
       className="avatar-stage rounded-4 border shadow-sm"
       data-active-section={activeSection}
+      data-reaction={action?.type}
     >
       {AvatarComponent ? (
         <>
@@ -34,16 +56,18 @@ function AvatarStage({ activeSection, controlsRef, AvatarComponent, text, theme 
           </div>
           <button
             type="button"
-            className="avatar-trigger"
+            className={cursor ? 'avatar-trigger is-blowing' : 'avatar-trigger'}
             aria-label={text.greet}
+            aria-description={text.gestures}
             aria-expanded={speaking}
-            onClick={() => setSpeaking(open => !open)}
-            onKeyDown={event => {
-              if (event.key === 'Escape') setSpeaking(false)
-            }}
-          />
+            {...triggerProps}
+          >
+            <span className="avatar-face" aria-hidden="true" />
+          </button>
+          {action?.wind && <Gust wind={action.wind} cursor={cursor} />}
           <div role="status">
             {speaking && <span className="avatar-bubble">{text.greeting}</span>}
+            {action && !speaking && <span className="visually-hidden">{text[action.type]}</span>}
           </div>
         </>
       ) : (
