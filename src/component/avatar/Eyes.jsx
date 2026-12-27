@@ -35,6 +35,7 @@ const vertexShader = `
 
 const fragmentShader = `
   uniform vec2 gaze;
+  uniform vec2 reaction;
   uniform vec4 expression;
   uniform float side;
   varying vec2 radii;
@@ -47,8 +48,11 @@ const fragmentShader = `
     p.y += (expression.x * .07 + expression.z * .18) * smoothstep(.2, 1., p.y) * (1. - p.x * p.x);
     // A curva inferior da referência se estende até o canto junto ao nariz.
     p.x += (1. - expression.x) * side * .115 * smoothstep(.05, .8, p.y) * smoothstep(-.1, .65, t);
+    // A pálpebra inferior sobe em arco sem achatar a base do olho.
+    p.y *= 1. + (.08 * reaction.x + .10 * reaction.y) * smoothstep(0., .85, p.y);
     float rim = (length(p) - 1.) * radii.y;
     float upper = -15.5 + 2.6 * t + 4.5 * t * t - point.y;
+    upper += reaction.x * (2. + 3.5 * t) + reaction.y * 2.;
     float join = max(0., 1. - abs(rim - upper) / 11.);
     float opening = mix(max(rim, upper) + 2.75 * join * join, rim, expression.x);
 
@@ -63,12 +67,13 @@ const fragmentShader = `
     float angle = atan(iris.y, iris.x);
     float fibers = .94 + .04 * sin(angle * 47.) + .025 * sin(angle * 79.);
     float glow = smoothstep(-5., 22., iris.y) * fibers;
-    vec3 brown = mix(vec3(.155,.125,.12), vec3(.32,.215,.14), expression.x);
+    float warmth = max(expression.x, reaction.x);
+    vec3 brown = mix(vec3(.155,.125,.12), vec3(.32,.215,.14), warmth);
     vec3 ring = vec3(.032,.019,.026) + glow * brown;
     ring *= 1. - .88 * smoothstep(21.3, 24.8, r);
     vec3 color = mix(vec3(.008,.006,.017), ring, smoothstep(17.4, 19.5, r));
-    float specular = length(iris - vec2(12., -10.));
-    float strength = mix(.51 + .43 * side, .83 + .12 * side, expression.x);
+    float specular = length(iris - vec2(12., -10. + 3. * reaction.x));
+    float strength = mix(.51 + .43 * side, .83 + .12 * side, warmth);
     color += vec3(1., .985, .93) * strength * (
       .86 * (1. - smoothstep(2.8, 5.1, specular)) + .18 * exp(-.018 * specular * specular)
     );
@@ -87,7 +92,10 @@ const fragmentShader = `
     white *= (1. - shadow) * (.95 + side * .055);
 
     vec2 neutral = mix(vec2(-side * 10.1, -3.6), vec2(-side * 4.5, -2.), expression.x);
-    vec2 iris = point - neutral - gaze * vec2(10., -6.);
+    // Mantenha a pupila e o reflexo visíveis mesmo ao puxar a cabeça para o lado.
+    neutral += vec2(side * 4., 9.) * reaction.x + vec2(0., 3.) * reaction.y;
+    vec2 iris = point - neutral - gaze * vec2(10., -6.) * (1. - .35 * reaction.x);
+    iris *= 1. + .10 * reaction.x;
     float r = length(iris);
     float aa = max(.7, fwidth(r) * .7);
     float radius = mix(24.5, 23.6, expression.x);
@@ -107,13 +115,14 @@ const fragmentShader = `
   }
 `
 
-function Eye({ side, gaze, expression }) {
+function Eye({ side, gaze, expression, reaction }) {
   const geometry = useMemo(() => expressionGeometry(smiling => eyeCap(side, smiling)), [side])
   const uniforms = useMemo(() => ({
     expression: { value: expression },
+    reaction: { value: reaction },
     side: { value: side },
     gaze: { value: gaze },
-  }), [side, gaze, expression])
+  }), [side, gaze, expression, reaction])
 
   return (
     <mesh geometry={geometry}>
@@ -128,11 +137,11 @@ function Eye({ side, gaze, expression }) {
   )
 }
 
-export default function Eyes({ gaze, expression }) {
+export default function Eyes(props) {
   return (
     <>
-      <Eye side={-1} gaze={gaze} expression={expression} />
-      <Eye side={1} gaze={gaze} expression={expression} />
+      <Eye side={-1} {...props} />
+      <Eye side={1} {...props} />
     </>
   )
 }
