@@ -15,6 +15,28 @@ const poses = {
 
 const duration = 0.68
 
+// Sorriso, pálpebras, intensidade extra do sorriso e elevação da sobrancelha.
+const statExpressions = {
+  coding: new Vector4(0, 0, 0, .55),
+  coffee: new Vector4(1, 0, 1, 1),
+  learning: new Vector4(1, 0, 0, 1),
+  commits: new Vector4(1, 0, .9, 0),
+  debugging: new Vector4(0, .18, 0, 1),
+}
+const asleep = new Vector4(.45, 1, 0, 0)
+
+function reactToStat(controls, expression, reduced) {
+  if (!controls.stat) return
+  const { id, start } = controls.stat
+  const elapsed = (performance.now() - start) / 1000
+  if (reduced || controls.reaction || !statExpressions[id] || elapsed >= 1.6) {
+    controls.stat = null
+    return
+  }
+  const intensity = MathUtils.smoothstep(elapsed, 0, .3) * (1 - MathUtils.smoothstep(elapsed, 1, 1.6))
+  expression.lerp(statExpressions[id], intensity)
+}
+
 function contactSmile(controls, phase, delta, reduced) {
   if (reduced) {
     controls.contactRemaining = 0
@@ -76,11 +98,11 @@ export function useAvatarMotion(activeSection, headRef, theme, controlsRef) {
   const target = theme === 'light' ? 1 : 0
   const phase = useRef(target)
   const smilePhase = useRef(0)
+  const sleepPhase = useRef(0)
   const blink = useRef({ start: null, duration: 0 })
   const [reduced] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)'))
   const look = useEyeTracking(controlsRef, reduced)
   const [gaze] = useState(() => new Vector2())
-  // Sorriso, piscada, intensidade extra do sorriso e elevação da sobrancelha.
   const [expression] = useState(() => new Vector4(target, 0, 0, 0))
   // Intensidade da irritação e do sopro, compartilhadas pelos olhos e pelo rosto.
   const [reaction] = useState(() => new Vector2())
@@ -91,7 +113,7 @@ export function useAvatarMotion(activeSection, headRef, theme, controlsRef) {
     const time = clock.elapsedTime
     const idle = reduced.matches ? 0 : Math.sin(time * 1.4)
     const { interest, curiosity } = look
-    const gesture = controlsRef.current.reaction
+    const { reaction: gesture, sleeping } = controlsRef.current
     reactToGesture(head, reaction, gesture, delta, reduced.matches)
     // Compense o balanço sem desviar o rastreamento do ponteiro.
     gaze.copy(look.gaze)
@@ -105,12 +127,19 @@ export function useAvatarMotion(activeSection, headRef, theme, controlsRef) {
     const t = reduced.matches ? target : MathUtils.clamp(phase.current + step, 0, 1)
     phase.current = t
     const themeBlink = MathUtils.smoothstep(t, .30, .47) * (1 - MathUtils.smoothstep(t, .52, .73))
-    const idleBlink = reduced.matches || gesture ? 0 : naturalBlink(blink.current, time, t !== target)
+    const idleBlink = reduced.matches || gesture || sleeping ? 0 : naturalBlink(blink.current, time, t !== target)
     const smile = contactSmile(controlsRef.current, smilePhase, delta, reduced.matches)
     const base = MathUtils.smoothstep(t, 0, 1)
     const relaxed = 1 - MathUtils.smoothstep(reaction.x, 0, .55)
     expression.set(MathUtils.lerp(base, 1, smile) * relaxed, Math.max(themeBlink * relaxed, idleBlink),
       smile * relaxed, Math.max(interest * .6, curiosity) * relaxed)
+    reactToStat(controlsRef.current, expression, reduced.matches)
+    // As pálpebras se fecham devagar e abrem mais depressa ao acordar.
+    sleepPhase.current = reduced.matches || gesture
+      ? Number(sleeping && !gesture)
+      : MathUtils.clamp(sleepPhase.current + delta * (sleeping ? 1.5 : -3.5), 0, 1)
+    const rest = MathUtils.smoothstep(sleepPhase.current, 0, 1)
+    expression.lerp(asleep, rest)
     if (gesture && !reduced.matches) return
     const dip = Math.sin(Math.PI * t) ** 2
 
@@ -118,12 +147,14 @@ export function useAvatarMotion(activeSection, headRef, theme, controlsRef) {
     const turn = reduced.matches ? 0 : gaze.x * .14
     const pitch = reduced.matches ? 0 : -gaze.y * .075 - interest * .055
     const poseWeight = reduced.matches ? 1 : (1 - Math.abs(gaze.x)) * (1 - curiosity)
-    const tilt = pose.tilt + interest * .085 - curiosity * .14
+    const doze = reduced.matches ? 0 : rest
+    const tilt = MathUtils.lerp(pose.tilt + interest * .085 - curiosity * .14, .14, doze)
+    const nod = MathUtils.lerp(pose.nod + pitch + dip * .065, .105 + idle * .018, doze)
     head.position.x = MathUtils.lerp(head.position.x, 0, blend)
     head.position.y = MathUtils.lerp(head.position.y, idle * 1.4 - dip * 3, blend)
     head.rotation.y = MathUtils.lerp(head.rotation.y, pose.turn * poseWeight + turn + idle * .012, blend)
     head.rotation.z = MathUtils.lerp(head.rotation.z, tilt + idle * .006, blend)
-    head.rotation.x = MathUtils.lerp(head.rotation.x, pose.nod + pitch + dip * .065, blend)
+    head.rotation.x = MathUtils.lerp(head.rotation.x, nod, blend)
   })
 
   return { expression, reaction, gaze }
