@@ -30,8 +30,14 @@ o cursor e a cabeça segue o olhar com um leve atraso. Durante a rolagem, o avat
 olha para a coluna de conteúdo.
 
 Ao passar o mouse por um projeto ou focar um dos links do cartão com o teclado,
-o avatar olha para o cartão e levanta uma sobrancelha. Depois de 20 segundos sem
-interação, ele olha para o visitante e inclina a cabeça uma vez por pausa.
+o avatar olha para o cartão e levanta uma sobrancelha. Perto de completar 20 segundos
+sem interação, ele olha para o visitante e inclina a cabeça. Aos 20 segundos, adormece.
+Mover o ponteiro, rolar a página, tocar ou usar o teclado o acorda.
+
+O avatar também dorme enquanto o atributo Sono do radar está ativo por mouse,
+toque ou teclado. O valor começa em 12 e aumenta um ponto por segundo de sono
+até 100. Acordar mantém os pontos até a página ser recarregada. Com movimento
+reduzido, os olhos se fecham de imediato e os cinco Z ficam estáticos.
 O link de contato do menu, o e-mail e os perfis sociais ativam um sorriso breve.
 No tema claro, o sorriso fica mais aberto.
 
