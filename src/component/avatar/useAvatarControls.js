@@ -5,6 +5,7 @@ export function useAvatarControls() {
   const contentRef = useRef(null)
   const controlsRef = useRef({
     pointer: { x: 0, y: 0, active: false },
+    reaction: null,
     lastActivity: 0,
     contactRemaining: 0,
     scrollUntil: 0,
