@@ -39,7 +39,11 @@ function TypedRoles({ roles }) {
   return (
     <div className="home-role">
       <span className="visually-hidden">{roles.join(', ')}</span>
-      <span aria-hidden="true">
+      {/* Reserve the tallest wrapped role throughout the typing cycle. */}
+      {!reduceMotion && roles.map(role => (
+        <span className="home-role-size" key={role} aria-hidden="true">{role}</span>
+      ))}
+      <span className="home-role-text" aria-hidden="true">
         {reduceMotion ? roles.join(' · ') : roles[state.index].slice(0, state.length)}
         {!reduceMotion && <span className="home-cursor" />}
       </span>
