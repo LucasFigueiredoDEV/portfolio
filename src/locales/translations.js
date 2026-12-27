@@ -3,6 +3,7 @@ export const translations = {
     documentTitle: 'Meu Portfólio',
     siteTitle: 'lulucasdev',
     navigationLabel: 'Navegação do portfólio',
+    menu: { open: 'Abrir menu', close: 'Fechar menu' },
     languageSelectorLabel: 'Selecionar idioma',
     theme: {
       light: 'Claro',
@@ -36,8 +37,7 @@ export const translations = {
       description: 'Desenvolvedor de software com experiência em sistemas corporativos, integrações, automação de processos e modernização de aplicações, com foco em qualidade e boas práticas de engenharia.',
       projectsLabel: 'Explorar projetos',
       socialLabel: 'Perfis profissionais',
-      resumeLabel: 'Ver currículo',
-      resumeNewTab: 'abre em nova guia',
+      resumeLabel: 'Baixar currículo',
       resumeFile: 'Cuurriculo - Lucas Figueiredo.pdf',
     },
     about: {
@@ -152,6 +152,7 @@ export const translations = {
     documentTitle: 'My Portfolio',
     siteTitle: 'lulucasdev',
     navigationLabel: 'Portfolio navigation',
+    menu: { open: 'Open menu', close: 'Close menu' },
     languageSelectorLabel: 'Select language',
     theme: {
       light: 'Light',
@@ -185,8 +186,7 @@ export const translations = {
       description: 'Software developer experienced in enterprise systems, integrations, process automation, and application modernization, with a focus on quality and sound engineering practices.',
       projectsLabel: 'Explore projects',
       socialLabel: 'Professional profiles',
-      resumeLabel: 'View CV',
-      resumeNewTab: 'opens in a new tab',
+      resumeLabel: 'Download CV',
       resumeFile: 'CV - Lucas Figueiredo.pdf',
     },
     about: {
