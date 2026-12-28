@@ -20,7 +20,7 @@ const icons = {
   redis: siRedis,
 }
 
-const groups = [
+export const groups = [
   { id: 'languages', technologies: [
     ['php', 'PHP'], ['javascript', 'JavaScript'], ['typescript', 'TypeScript'],
     ['python', 'Python'], ['sql', 'SQL'],
