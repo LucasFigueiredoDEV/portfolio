@@ -17,7 +17,7 @@ html[data-bs-theme="dark"] {
   --home-action-text: #12251f;
   --home-action-hover: #a0efd5;
 }
-body { min-width: 320px; background-color: var(--bs-tertiary-bg); color: var(--bs-body-color); }
+body { background-color: var(--bs-tertiary-bg); color: var(--bs-body-color); }
 .app-shell { min-height: 100vh; }
 .portfolio-header-inner { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: clamp(1rem, 2vw, 2rem); }
 .portfolio-nav { grid-column: 2; grid-row: 1; display: flex; align-items: center; justify-content: flex-end; gap: clamp(.5rem, 1vw, 1rem); min-width: 0; }
@@ -380,4 +380,26 @@ html[data-bs-theme="dark"] .avatar-stage {
   html { scroll-behavior: auto; }
   .header-control { transition: none; }
   .home-cursor { animation: none; }
+}
+
+.app-shell:has(.footer-page) { display: flex; flex-direction: column; }
+.footer-inner { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: .5rem; }
+.footer-inner > a { justify-self: start; }
+.footer-inner > span { justify-self: end; }
+.footer-nav .section-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0; }
+.footer-nav .section-link::after { bottom: .35rem; background: var(--home-code-accent); }
+.footer-nav .section-link:is(:hover, :focus-visible, [aria-current]) { color: var(--home-code-accent); }
+.footer-nav .section-link:is(:hover, :focus-visible, [aria-current])::after { opacity: 1; transform: scaleX(1); }
+.footer-page { max-width: 55rem; }
+.footer-page .section-heading { font-size: clamp(1.25rem, 2vw, 1.5rem); }
+.footer-page .about-area-icon, .portfolio-back { color: var(--home-code-accent); }
+.portfolio-back { min-height: 44px; }
+.portfolio-back:hover { text-decoration: underline !important; text-underline-offset: .25em; }
+.site-footer a:focus-visible, .portfolio-back:focus-visible, .portfolio-brand:focus-visible {
+  outline: 2px solid var(--home-code-accent);
+  outline-offset: 3px;
+  border-radius: .25rem;
+}
+@media (max-width: 991.98px) {
+  .footer-inner { display: flex; flex-direction: column; text-align: center; }
 }

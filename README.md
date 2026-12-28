@@ -14,9 +14,35 @@ O radar de atributos usa SVG e exibe valores fictícios para diversão.
     npm run build
     npm run preview
 
-Para publicar na raiz do domínio, envie o conteúdo de `dist/` para a hospedagem estática.
+O build pré-renderiza a página inicial em português e gera as páginas Sobre,
+Contato e Termos de uso, com versões Markdown, sitemap e dados estruturados.
+O React ativa o idioma preferido, o tema e o avatar no navegador.
+
+Com a prévia em execução, valide o conteúdo em outro terminal.
+
+    node scripts/check.mjs http://localhost:4173
+
+### Publicação na Hostinger
+
+Para hospedagem com PHP e suporte a regras Apache, envie o conteúdo de `dist/`
+à raiz do domínio em `public_html`, incluindo `.htaccess` e `.well-known/`.
+Se já houver um `.htaccess`, preserve as regras necessárias da hospedagem
+e retire qualquer redirecionamento genérico de páginas inexistentes para a home.
+As regras usam mod_rewrite, mod_headers e mod_mime ou equivalentes.
+Confira se o cache respeita `Vary: Accept` ao alternar HTML e Markdown.
+
+O endpoint `/mcp.php` requer PHP e oferece apenas a consulta pública
+`consultar_portfolio`. O Vite Preview simula a negociação de Markdown
+e os cabeçalhos, mas não executa PHP. Para validar o servidor completo
+após a publicação, execute o comando abaixo.
+
+    node scripts/check.mjs https://lulucasdev.com --mcp
+
+Ajuste os termos em `scripts/prerender.js` e o sinal de uso de conteúdo em
+`public/robots.txt` conforme a política do portfólio.
+
 Ao mudar o domínio, atualize a URL canônica e os campos Open Graph em `index.html`,
-além do link do projeto em `src/locales/translations.js`.
+além do sitemap em `public/robots.txt` e do link do projeto em `src/locales/translations.js`.
 
 Antes de lançar, confira os dois currículos, as traduções, o menu em telas pequenas
 e o foco pelo teclado. Teste a prévia de compartilhamento e execute o Lighthouse

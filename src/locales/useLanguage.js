@@ -16,18 +16,18 @@ function initialLanguage() {
   return window.navigator.language?.toLowerCase().startsWith('pt') ? 'pt-BR' : 'en-US'
 }
 
-export function useLanguage() {
+export function useLanguage(page) {
   const [language, setLanguage] = useState(initialLanguage)
 
   useEffect(() => {
     document.documentElement.lang = language
-    document.title = translations[language].documentTitle
+    document.title = page ? translations[language].footer[page] : translations[language].documentTitle
     try {
       window.localStorage.setItem(storageKey, language)
     } catch {
       // A preferência permanece ativa durante a sessão atual.
     }
-  }, [language])
+  }, [language, page])
 
   return [language, setLanguage]
 }

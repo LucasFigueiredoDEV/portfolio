@@ -6,11 +6,12 @@ const introProfiles = socialProfiles.filter(({ name }) => name === 'GitHub' || n
 
 function TypedRoles({ roles }) {
   const [state, setState] = useState({ index: 0, length: 0, deleting: false })
-  const [reduceMotion, setReduceMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [reduceMotion, setReduceMotion] = useState(true)
 
   useEffect(() => {
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)')
     const update = () => setReduceMotion(preference.matches)
+    update()
     preference.addEventListener('change', update)
     return () => preference.removeEventListener('change', update)
   }, [])
