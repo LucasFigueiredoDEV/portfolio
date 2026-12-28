@@ -1,7 +1,9 @@
+import { useHydrated } from '../useHydrated.js'
 import { useState } from 'react'
 
 export default function JourneySection({ heading, journey }) {
-  const [visibleCount, setVisibleCount] = useState(1)
+  const [count, setVisibleCount] = useState(1)
+  const visibleCount = useHydrated() ? count : journey.entries.length
 
   return (
     <>
