@@ -160,7 +160,16 @@ export const translations = {
       intro: 'Estou disponível para oportunidades como Desenvolvedor Full Stack ou Engenheiro de Software. Se quiser conversar sobre projetos, trabalhos freelance ou vagas, entre em contato 👇',
       email: 'contato@lulucasdev.com',
     },
-    footer: { credit: 'Criado por Lucas Figueiredo' },
+    footer: {
+      label: 'Páginas do portfólio', back: 'Voltar ao portfólio',
+      sobre: 'Sobre Lucas Figueiredo', contato: 'Contato com Lucas Figueiredo', termos: 'Termos de uso',
+      terms: [
+        ['Conteúdo e código', 'Este portfólio apresenta minha experiência e meus projetos. Confira a licença de cada repositório antes de reutilizar o código.'],
+        ['Links externos', 'Os sites externos têm termos próprios. Para dúvidas sobre o uso do conteúdo, entre em contato pelo e-mail abaixo.'],
+        ['Preferências no navegador', 'O navegador guarda as preferências de idioma e tema no armazenamento local. Você pode apagá-las nas configurações do navegador.'],
+      ],
+      links: ['Sobre', 'Contato', 'Termos de uso'], credit: 'Criado por Lucas Figueiredo',
+    },
     sections: [
       { id: 'inicio', title: 'Início', heading: 'Oi, eu sou Lucas Figueiredo' },
       { id: 'sobre', title: 'Sobre', heading: 'O que faço' },
@@ -331,7 +340,16 @@ export const translations = {
       intro: "I'm available for Full Stack Developer or Software Engineer opportunities. If you want to discuss projects, freelancing, or job openings, hit me up 👇",
       email: 'contato@lulucasdev.com',
     },
-    footer: { credit: 'Created by Lucas Figueiredo' },
+    footer: {
+      label: 'Portfolio pages', back: 'Back to portfolio',
+      sobre: 'About Lucas Figueiredo', contato: 'Contact Lucas Figueiredo', termos: 'Terms of use',
+      terms: [
+        ['Content and code', 'This portfolio presents my experience and projects. Check the license of each repository before reusing its code.'],
+        ['External links', 'External websites have their own terms. For questions about using the content, please email me at the address below.'],
+        ['Browser preferences', 'Your browser saves language and theme preferences in local storage. You can clear them in your browser settings.'],
+      ],
+      links: ['About', 'Contact', 'Terms of use'], credit: 'Created by Lucas Figueiredo',
+    },
     sections: [
       { id: 'inicio', title: 'Home', heading: "Hi, I'm Lucas Figueiredo" },
       { id: 'sobre', title: 'About', heading: 'What I Do' },
