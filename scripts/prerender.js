@@ -39,7 +39,10 @@ const graph = [
     url: base, image: base + 'foto-ia.jpg', email, sameAs: profiles },
   { ...brand, '@type': 'Organization', name: pt.siteTitle, url: base, email,
     description: home.description, logo: base + 'favicon.svg', founder: person,
-    contactPoint: { '@type': 'ContactPoint', contactType: 'Contato profissional', email } },
+    image: base + 'foto-ia.jpg', sameAs: profiles,
+    knowsAbout: pt.about.areas.map(area => area.title),
+    contactPoint: { '@type': 'ContactPoint', contactType: 'Contato profissional', email,
+      url: base + 'contato/', availableLanguage: ['pt-BR', 'en-US'] } },
   { ...site, '@type': 'WebSite', url: base, name: pt.documentTitle, author: person, publisher: brand },
   ...projects.items.map(p => ({
     '@type': 'SoftwareSourceCode', name: p.title, description: p.description,
@@ -48,7 +51,7 @@ const graph = [
 ]
 
 const pages = [
-  { path: '', title: pt.documentTitle, type: 'ProfilePage', description: home.description,
+  { path: '', lastmod: '2026-12-28', title: pt.documentTitle, type: 'ProfilePage', description: home.description,
     body: html, markdown: join([
       '# ' + pt.documentTitle, home.description, link(home.resumeLabel, base + encodeURIComponent(home.resumeFile)),
       '## Sobre', list(aboutText.slice(1)),
@@ -66,9 +69,9 @@ const pages = [
   ...footerPages,
 ]
 
-for (const { path, title, description, type, body, markdown } of pages) {
+for (const { path, lastmod, title, description, type, body, markdown } of pages) {
   const url = base + path
-  const page = { '@type': type, name: title, description, url, isPartOf: site, mainEntity: person }
+  const page = { '@type': type, dateModified: lastmod, name: title, description, url, isPartOf: site, mainEntity: person }
   const data = JSON.stringify({ '@context': 'https://schema.org', '@graph': [...graph, page] }).replaceAll('<', '\\u003c')
   const output = template
     .replace(/<title>.*?<\/title>/, `<title>${title}</title>`)
@@ -85,7 +88,7 @@ for (const { path, title, description, type, body, markdown } of pages) {
 
 await save('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${pages.map(p => `  <url><loc>${base}${p.path}</loc></url>`).join('\n')}
+${pages.map(p => `  <url><loc>${base}${p.path}</loc><lastmod>${p.lastmod}</lastmod></url>`).join('\n')}
 </urlset>\n`)
 await save('llms.txt', join([
   '# ' + name, '> ' + home.description, '## Portfólio',
@@ -94,10 +97,13 @@ await save('llms.txt', join([
 ]))
 
 const serverInfo = { name: pt.siteTitle, version: '1.0.0' }
-await save('.well-known/mcp/server-card.json', {
+const endpoint = base + 'mcp.php'
+const card = {
   $schema: 'https://static.modelcontextprotocol.io/schemas/mcp-server-card/v1.json',
   version: '1.0', protocolVersion: '2025-06-18', serverInfo, name: serverInfo.name,
-  description: portfolioTool.description, transport: { type: 'streamable-http', endpoint: base + 'mcp.php' },
-  capabilities: { tools: {} }, authentication: { required: false },
-})
+  endpoint, description: portfolioTool.description, transport: { type: 'streamable-http', endpoint },
+  capabilities: { tools: { listChanged: false } }, authentication: { required: false },
+}
+await save('.well-known/mcp/server-card.json', card)
+await save('mcp-server-card.json', card)
 await save('portfolio-tool.json', { tool: portfolioTool, result: readPortfolio(pt) })

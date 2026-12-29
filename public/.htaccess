@@ -5,11 +5,15 @@ AddType text/markdown .md
 AddCharset UTF-8 .md .txt
 
 RewriteEngine On
+# Serve the same card if the upload client skipped the hidden directory.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^\.well-known/mcp/server-card\.json$ mcp-server-card.json [L]
+
 RewriteCond %{HTTP_ACCEPT} "(^|,)\s*text/markdown\s*(;[^,]*)?(,|$)" [NC]
 RewriteCond %{HTTP_ACCEPT} "!text/markdown\s*;\s*q=0(\.0*)?\s*(,|$)" [NC]
 RewriteRule ^((?:sobre/|contato/|termos/)?)(?:index\.html)?$ $1index.md [L]
 
 <FilesMatch "^index\.(html|md)$">
     Header merge Vary "Accept"
-    Header set Link "</llms.txt>; rel=\"describedby\"; type=\"text/plain\", <index.md>; rel=\"alternate\"; type=\"text/markdown\""
+    Header always set Link "</llms.txt>; rel=\"describedby\"; type=\"text/plain\", <index.md>; rel=\"alternate\"; type=\"text/markdown\""
 </FilesMatch>
