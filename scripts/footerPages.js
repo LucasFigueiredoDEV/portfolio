@@ -11,9 +11,9 @@ const terms = footer.terms.map(([, description]) => description)
 export const aboutText = [home.description, ...about.areas.map(a => a.title + ' — ' + a.description)]
 export const contactLinks = [link(email, 'mailto:' + email), ...socialProfiles.map(p => link(p.name, p.href))]
 export const footerPages = [
-  { path: 'sobre/', title: footer.sobre, type: 'AboutPage', description: home.description, markdown: join(aboutText) },
-  { path: 'contato/', title: footer.contato, type: 'ContactPage', description: contact.intro,
+  { path: 'sobre/', lastmod: '2026-12-28', title: footer.sobre, type: 'AboutPage', description: home.description, markdown: join(aboutText) },
+  { path: 'contato/', lastmod: '2026-12-28', title: footer.contato, type: 'ContactPage', description: contact.intro,
     markdown: join([contact.intro, list(contactLinks)]) },
-  { path: 'termos/', title: footer.termos, type: 'WebPage', description: terms[0],
+  { path: 'termos/', lastmod: '2026-12-28', title: footer.termos, type: 'WebPage', description: terms[0],
     markdown: join([...terms, contactLinks[0]]) },
 ]
