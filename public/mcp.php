@@ -17,7 +17,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Allow: POST');
     respond(405);
 }
-$card = json_decode(file_get_contents(__DIR__ . '/.well-known/mcp/server-card.json'));
+$card = json_decode(file_get_contents(__DIR__ . '/mcp-server-card.json'));
 if (isset($_SERVER['HTTP_ORIGIN']) && $_SERVER['HTTP_ORIGIN'] !== dirname($card->transport->endpoint)) {
     respond(403);
 }
