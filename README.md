@@ -24,8 +24,12 @@ Com a prévia em execução, valide o conteúdo em outro terminal.
 
 ### Publicação na Hostinger
 
-Para hospedagem com PHP e suporte a regras Apache, envie o conteúdo de `dist/`
-à raiz do domínio em `public_html`, incluindo `.htaccess` e `.well-known/`.
+O comando `npm run build` também cria `portfolio-hostinger.zip` na raiz do projeto.
+Em hospedagem com PHP e suporte a regras Apache, extraia esse ZIP diretamente em
+`public_html`. A raiz do pacote já contém `index.html`, `.htaccess` e `.well-known/`.
+Não use uma seleção manual de arquivos visíveis de `dist/`, pois ela pode omitir
+as regras de Markdown, o cabeçalho Link e o cartão MCP.
+
 Se já houver um `.htaccess`, preserve as regras necessárias da hospedagem
 e retire qualquer redirecionamento genérico de páginas inexistentes para a home.
 As regras usam mod_rewrite, mod_headers e mod_mime ou equivalentes.
@@ -38,7 +42,11 @@ após a publicação, execute o comando abaixo.
 
     node scripts/check.mjs https://lulucasdev.com --mcp
 
-Ajuste os termos em `scripts/prerender.js` e o sinal de uso de conteúdo em
+Ao alterar o conteúdo de uma página, atualize seu campo `lastmod` em
+`scripts/prerender.js` (início) ou `scripts/footerPages.js` (demais páginas).
+Uma recompilação sem mudança de conteúdo deve preservar as datas.
+
+Ajuste os termos em `src/locales/translations.js` e o sinal de uso de conteúdo em
 `public/robots.txt` conforme a política do portfólio.
 
 Ao mudar o domínio, atualize a URL canônica e os campos Open Graph em `index.html`,
