@@ -11,10 +11,17 @@ async function get(path, type, accept = '*/*') {
 const sitemap = await (await get('sitemap.xml', 'xml')).text()
 const pages = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => new URL(match[1]))
 assert.equal(pages.length, 4)
+const dates = [...sitemap.matchAll(/<lastmod>(.*?)<\/lastmod>/g)].map(match => match[1])
+assert.equal(dates.length, pages.length)
+for (const date of dates) {
+  assert.match(date, /^\d{4}-\d{2}-\d{2}$/)
+  assert.equal(new Date(date).toISOString().slice(0, 10), date)
+  assert.ok(Date.parse(date) <= Date.now())
+}
 for (const { pathname, href } of pages) {
   const response = await get(pathname, 'text/html', 'text/html')
   assert.match(response.headers.get('link'), /llms\.txt/)
-  assert.match(response.headers.get('vary'), /Accept/i)
+  assert.match(response.headers.get('vary'), /(?:^|,)\s*Accept\s*(?:,|$)/i)
   const html = await response.text()
   assert.equal(html.match(/<h1\b/g)?.length, 1)
   assert.ok(html.includes(`rel="canonical" href="${href}"`))
@@ -22,7 +29,12 @@ for (const { pathname, href } of pages) {
   assert.match(html, /name="description" content="[^"]+"/)
   const graph = JSON.parse(html.match(/<script type="application\/ld\+json">(.+?)<\/script>/)[1])['@graph']
   assert.ok(graph.some(node => node['@type'] === 'Person' && node.sameAs.length && node.email))
-  assert.ok(graph.some(node => node['@type'] === 'Organization'))
+  const org = graph.find(node => node['@type'] === 'Organization')
+  assert.ok(org.name && org.url && org.logo && org.description && org.sameAs.length)
+  assert.equal(org.contactPoint.email, org.email)
+  assert.equal(graph.find(node => node.url === href && node.dateModified)?.dateModified,
+    dates[pages.findIndex(page => page.href === href)])
+  await get(pathname, 'text/html', 'text/markdown;q=0, text/html')
   const markdown = await (await get(pathname, 'text/markdown', 'text/markdown')).text()
   assert.match(markdown, /^# /)
   assert.equal(markdown, await (await get(pathname + 'index.md', 'text/markdown')).text())
@@ -39,6 +51,10 @@ assert.equal((await fetch(new URL('inexistente-404', base), {headers:{accept:'te
 console.log('HTML, Markdown, metadados, descoberta e 404 verificados.')
 
 const card = await (await get('.well-known/mcp/server-card.json', 'application/json')).json()
+assert.ok(card.name && card.version && card.capabilities.tools)
+assert.equal(card.endpoint, card.transport.endpoint)
+assert.equal(card.endpoint, new URL('mcp.php', pages[0]).href)
+assert.deepEqual(card, await (await get('mcp-server-card.json', 'application/json')).json())
 if (process.argv.includes('--mcp')) {
   const endpoint = new URL(new URL(card.transport.endpoint).pathname, base)
   async function rpc(method, params = {}) {
